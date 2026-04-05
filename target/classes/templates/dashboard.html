@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('Dashboard')}"></head>
+<body>
+<div class="app-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar(${currentUser}, 'dashboard')}"></div>
+    <main class="main-content">
+        <div th:replace="~{fragments/topbar :: topbar(${currentUser})}"></div>
+        <div class="page-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Dashboard</h1>
+                    <p class="page-subtitle">Welcome back, <span th:text="${currentUser.fullName}">User</span></p>
+                </div>
+                <div class="page-actions">
+                    <a th:href="@{/tasks/new}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> New Task</a>
+                    <a th:href="@{/projects/new}" class="btn btn-outline" sec:authorize="hasAnyRole('ADMIN','MANAGER')">
+                        <i class="fa-solid fa-folder-plus"></i> New Project
+                    </a>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-icon blue"><i class="fa-solid fa-list-check"></i></div>
+                    <div class="stat-card-info">
+                        <span class="stat-card-value" th:text="${totalTasks}">0</span>
+                        <span class="stat-card-label">Total Tasks</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon amber"><i class="fa-solid fa-spinner"></i></div>
+                    <div class="stat-card-info">
+                        <span class="stat-card-value" th:text="${inProgressTasks}">0</span>
+                        <span class="stat-card-label">In Progress</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon green"><i class="fa-solid fa-circle-check"></i></div>
+                    <div class="stat-card-info">
+                        <span class="stat-card-value" th:text="${doneTasks}">0</span>
+                        <span class="stat-card-label">Completed</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <div class="stat-card-info">
+                        <span class="stat-card-value" th:text="${overdueCount}">0</span>
+                        <span class="stat-card-label">Overdue</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon purple"><i class="fa-solid fa-diagram-project"></i></div>
+                    <div class="stat-card-info">
+                        <span class="stat-card-value" th:text="${totalProjects}">0</span>
+                        <span class="stat-card-label">Total Projects</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon teal"><i class="fa-solid fa-clipboard-list"></i></div>
+                    <div class="stat-card-info">
+                        <span class="stat-card-value" th:text="${todoTasks}">0</span>
+                        <span class="stat-card-label">To Do</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="dash-card">
+                    <div class="dash-card-header">
+                        <h3><i class="fa-solid fa-user-check"></i> My Active Tasks</h3>
+                        <a th:href="@{/tasks}" class="dash-card-link">View all</a>
+                    </div>
+                    <div class="task-list" th:if="${!myTasks.isEmpty()}">
+                        <div class="task-item" th:each="task, tStat : ${myTasks}" th:if="${tStat.index < 7}">
+                            <div class="task-item-left">
+                                <span class="priority-dot"
+                                      th:classappend="${task.priority.name() == 'CRITICAL'} ? ' crit' : (${task.priority.name() == 'HIGH'} ? ' high' : (${task.priority.name() == 'MEDIUM'} ? ' med' : ' low'))"></span>
+                                <div class="task-item-info">
+                                    <a th:href="@{'/tasks/' + ${task.id}}" class="task-item-title" th:text="${task.title}">Task</a>
+                                    <span class="task-item-project" th:if="${task.project != null}" th:text="${task.project.name}">Project</span>
+                                </div>
+                            </div>
+                            <div class="task-item-right">
+                                <span class="status-badge"
+                                      th:classappend="${task.status.name() == 'DONE'} ? ' done' : (${task.status.name() == 'IN_PROGRESS'} ? ' in-progress' : (${task.status.name() == 'IN_REVIEW'} ? ' in-review' : ' todo'))"
+                                      th:text="${task.status.displayName}">Status</span>
+                                <span class="due-date" th:if="${task.dueDate != null}"
+                                      th:classappend="${task.overdue} ? ' overdue'"
+                                      th:text="${task.dueDate}">Due</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="empty-state-sm" th:if="${myTasks.isEmpty()}">
+                        <i class="fa-solid fa-inbox"></i><span>No active tasks assigned</span>
+                    </div>
+                </div>
+
+                <div class="dash-card">
+                    <div class="dash-card-header">
+                        <h3><i class="fa-solid fa-folder-open"></i> My Projects</h3>
+                        <a th:href="@{/projects}" class="dash-card-link">View all</a>
+                    </div>
+                    <div class="project-list" th:if="${!myProjects.isEmpty()}">
+                        <div class="project-item" th:each="project, pStat : ${myProjects}" th:if="${pStat.index < 5}">
+                            <div class="project-item-header">
+                                <a th:href="@{'/projects/' + ${project.id}}" class="project-item-name" th:text="${project.name}">Project</a>
+                                <span class="priority-tag"
+                                      th:classappend="${project.priority.name() == 'CRITICAL'} ? ' crit' : (${project.priority.name() == 'HIGH'} ? ' high' : (${project.priority.name() == 'MEDIUM'} ? ' med' : ' low'))"
+                                      th:text="${project.priority}">P</span>
+                            </div>
+                            <div class="project-progress">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" th:style="'width:' + ${project.progressPercentage} + '%'"></div>
+                                </div>
+                                <span class="progress-pct" th:text="${project.progressPercentage} + '%'">0%</span>
+                            </div>
+                            <div class="project-item-meta">
+                                <span><i class="fa-solid fa-check-square"></i> <span th:text="${project.completedTaskCount}">0</span>/<span th:text="${project.tasks.size()}">0</span></span>
+                                <span th:if="${project.deadline != null}"><i class="fa-regular fa-calendar"></i> <span th:text="${project.deadline}"></span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="empty-state-sm" th:if="${myProjects.isEmpty()}">
+                        <i class="fa-solid fa-folder-open"></i><span>No projects yet</span>
+                    </div>
+                </div>
+
+                <div class="dash-card" th:if="${!overdueTasks.isEmpty()}">
+                    <div class="dash-card-header">
+                        <h3 class="text-red"><i class="fa-solid fa-clock"></i> Overdue Tasks</h3>
+                        <span class="badge-pill red" th:text="${overdueCount}">0</span>
+                    </div>
+                    <div class="task-list">
+                        <div class="task-item" th:each="task, tStat : ${overdueTasks}" th:if="${tStat.index < 5}">
+                            <div class="task-item-left">
+                                <span class="priority-dot crit"></span>
+                                <div class="task-item-info">
+                                    <a th:href="@{'/tasks/' + ${task.id}}" class="task-item-title" th:text="${task.title}">Task</a>
+                                    <span class="task-item-project overdue">Due: <span th:text="${task.dueDate}"></span></span>
+                                </div>
+                            </div>
+                            <span class="status-badge todo" th:text="${task.status.displayName}">Status</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Login | TaskFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/main.css}"/>
+    <link rel="stylesheet" th:href="@{/css/auth.css}"/>
+</head>
+<body class="auth-body">
+
+<div class="auth-container">
+    <div class="auth-left">
+        <div class="auth-branding">
+            <div class="brand-logo">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>TaskFlow</span>
+            </div>
+            <h1 class="brand-headline">Organize work.<br/>Ship faster.</h1>
+            <p class="brand-sub">A unified platform for teams to track tasks, manage projects, and hit every deadline.</p>
+            <div class="brand-stats">
+                <div class="stat-item">
+                    <span class="stat-num">3</span>
+                    <span class="stat-label">Active Projects</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-num">14</span>
+                    <span class="stat-label">Open Tasks</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-num">5</span>
+                    <span class="stat-label">Team Members</span>
+                </div>
+            </div>
+        </div>
+        <div class="auth-grid-bg"></div>
+    </div>
+
+    <div class="auth-right">
+        <div class="auth-card">
+            <div class="auth-card-header">
+                <h2>Sign in</h2>
+                <p>Enter your credentials to access TaskFlow</p>
+            </div>
+
+            <div th:if="${errorMessage}" class="auth-alert auth-alert-error">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span th:text="${errorMessage}"></span>
+            </div>
+            <div th:if="${successMessage}" class="auth-alert auth-alert-success">
+                <i class="fa-solid fa-circle-check"></i>
+                <span th:text="${successMessage}"></span>
+            </div>
+            <div th:if="${success}" class="auth-alert auth-alert-success">
+                <i class="fa-solid fa-circle-check"></i>
+                <span th:text="${success}"></span>
+            </div>
+
+            <form th:action="@{/auth/login}" method="post" class="auth-form">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-user input-icon"></i>
+                        <input type="text" id="username" name="username" placeholder="Enter username" required autocomplete="username"/>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input type="password" id="password" name="password" placeholder="Enter password" required autocomplete="current-password"/>
+                        <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                            <i class="fa-solid fa-eye" id="password-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-options">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="remember-me"/>
+                        <span class="checkmark"></span>
+                        Remember me
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-auth">
+                    Sign In <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <div class="auth-divider"><span>Demo Accounts</span></div>
+
+            <div class="demo-accounts">
+                <button class="demo-btn" onclick="fillLogin('admin','admin123')">
+                    <span class="demo-role admin">Admin</span>
+                    <span>admin / admin123</span>
+                </button>
+                <button class="demo-btn" onclick="fillLogin('manager','manager123')">
+                    <span class="demo-role manager">Manager</span>
+                    <span>manager / manager123</span>
+                </button>
+                <button class="demo-btn" onclick="fillLogin('alice','alice123')">
+                    <span class="demo-role member">Member</span>
+                    <span>alice / alice123</span>
+                </button>
+            </div>
+
+            <p class="auth-switch">
+                Don't have an account? <a th:href="@{/auth/register}">Create one</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+function fillLogin(username, password) {
+    document.getElementById('username').value = username;
+    document.getElementById('password').value = password;
+}
+function togglePassword(id) {
+    const input = document.getElementById(id);
+    const eye = document.getElementById(id + '-eye');
+    if (input.type === 'password') {
+        input.type = 'text';
+        eye.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+        input.type = 'password';
+        eye.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+}
+</script>
+</body>
+</html>

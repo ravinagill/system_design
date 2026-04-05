@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('Projects')}"></head>
+<body>
+<div class="app-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar(${currentUser}, 'projects')}"></div>
+    <main class="main-content">
+        <div th:replace="~{fragments/topbar :: topbar(${currentUser})}"></div>
+        <div class="page-content">
+
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Projects</h1>
+                    <p class="page-subtitle" th:text="${projects.size()} + ' projects found'">Projects</p>
+                </div>
+                <div class="page-actions" sec:authorize="hasAnyRole('ADMIN','MANAGER')">
+                    <a th:href="@{/projects/new}" class="btn btn-primary">
+                        <i class="fa-solid fa-plus"></i> New Project
+                    </a>
+                </div>
+            </div>
+
+            <!-- Flash -->
+            <div th:if="${success}" class="flash flash-success">
+                <i class="fa-solid fa-circle-check"></i><span th:text="${success}"></span>
+                <button class="flash-close" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div th:if="${error}" class="flash flash-error">
+                <i class="fa-solid fa-circle-exclamation"></i><span th:text="${error}"></span>
+                <button class="flash-close" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Projects Grid -->
+            <div class="projects-grid" th:if="${!projects.isEmpty()}">
+                <div class="project-card" th:each="project : ${projects}">
+                    <div class="project-card-header">
+                        <div class="project-card-title-row">
+                            <h3 class="project-card-name">
+                                <a th:href="@{'/projects/' + ${project.id}}" th:text="${project.name}">Project</a>
+                            </h3>
+                            <span class="status-badge"
+                                  th:classappend="${project.status.name() == 'ACTIVE'} ? 'in-progress' : (${project.status.name() == 'COMPLETED'} ? 'done' : 'todo')"
+                                  th:text="${project.status}">Status</span>
+                        </div>
+                        <p class="project-card-desc" th:text="${project.description ?: 'No description provided.'}">Desc</p>
+                    </div>
+
+                    <div class="project-card-body">
+                        <div class="project-progress-section">
+                            <div class="progress-bar-lg">
+                                <div class="progress-fill" th:style="'width:' + ${project.progressPercentage} + '%'"></div>
+                            </div>
+                            <span class="progress-label" th:text="${project.progressPercentage} + '% complete'">0%</span>
+                        </div>
+
+                        <div class="project-card-meta">
+                            <div class="meta-item">
+                                <i class="fa-solid fa-list-check"></i>
+                                <span th:text="${project.tasks.size()} + ' tasks'">Tasks</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fa-solid fa-users"></i>
+                                <span th:text="${project.members.size() + 1} + ' members'">Members</span>
+                            </div>
+                            <div class="meta-item" th:if="${project.deadline != null}">
+                                <i class="fa-regular fa-calendar-xmark"></i>
+                                <span th:text="${project.deadline}">Deadline</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="project-card-footer">
+                        <div class="priority-chip"
+                             th:classappend="${project.priority.name() == 'CRITICAL'} ? 'crit' : (${project.priority.name() == 'HIGH'} ? 'high' : (${project.priority.name() == 'MEDIUM'} ? 'med' : 'low'))"
+                             th:text="${project.priority}">Priority</div>
+                        <div class="project-card-actions">
+                            <a th:href="@{'/projects/' + ${project.id}}" class="btn btn-sm btn-outline">
+                                <i class="fa-solid fa-eye"></i> View
+                            </a>
+                            <a th:href="@{'/projects/' + ${project.id} + '/edit'}" class="btn btn-sm btn-ghost"
+                               sec:authorize="hasAnyRole('ADMIN','MANAGER')">
+                                <i class="fa-solid fa-pen"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="empty-state" th:if="${projects.isEmpty()}">
+                <div class="empty-icon"><i class="fa-solid fa-folder-open"></i></div>
+                <h3>No projects yet</h3>
+                <p>Create your first project to get started.</p>
+                <a th:href="@{/projects/new}" class="btn btn-primary" sec:authorize="hasAnyRole('ADMIN','MANAGER')">
+                    <i class="fa-solid fa-plus"></i> Create Project
+                </a>
+            </div>
+
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

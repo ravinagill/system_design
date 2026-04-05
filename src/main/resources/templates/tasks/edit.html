@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Edit Task')}"></head>
+<body>
+<div class="app-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar(${currentUser}, 'tasks')}"></div>
+    <main class="main-content">
+        <div th:replace="~{fragments/topbar :: topbar(${currentUser})}"></div>
+        <div class="page-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Edit Task</h1>
+                    <p class="page-subtitle" th:text="${task.title}">Task</p>
+                </div>
+                <a th:href="@{'/tasks/' + ${task.id}}" class="btn btn-ghost"><i class="fa-solid fa-arrow-left"></i> Back</a>
+            </div>
+
+            <div class="form-card">
+                <form th:action="@{'/tasks/' + ${task.id} + '/edit'}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+                    <div class="form-section">
+                        <h3 class="form-section-title">Basic Information</h3>
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <label>Task Title <span class="required">*</span></label>
+                                <input type="text" name="title" th:value="${task.title}" required class="form-control"/>
+                            </div>
+                            <div class="form-group full-width">
+                                <label>Description</label>
+                                <textarea name="description" rows="4" class="form-control" th:text="${task.description}"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3 class="form-section-title">Assignment</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Project</label>
+                                <select name="projectId" class="form-control">
+                                    <option value="">No Project</option>
+                                    <option th:each="project : ${allProjects}"
+                                            th:value="${project.id}"
+                                            th:text="${project.name}"
+                                            th:selected="${task.project != null and task.project.id == project.id}">Project</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Assign To</label>
+                                <select name="assignedToId" class="form-control">
+                                    <option value="">Unassigned</option>
+                                    <option th:each="user : ${allUsers}"
+                                            th:value="${user.id}"
+                                            th:text="${user.fullName + ' (' + user.username + ')'}"
+                                            th:selected="${task.assignedTo != null and task.assignedTo.id == user.id}">User</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3 class="form-section-title">Details</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Priority</label>
+                                <select name="priority" class="form-control">
+                                    <option th:each="p : ${priorities}" th:value="${p.name()}"
+                                            th:text="${p.displayName}"
+                                            th:selected="${task.priority == p}">Priority</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Status</label>
+                                <select name="status" class="form-control">
+                                    <option th:each="s : ${statuses}" th:value="${s.name()}"
+                                            th:text="${s.displayName}"
+                                            th:selected="${task.status == s}">Status</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Start Date</label>
+                                <input type="date" name="startDate" class="form-control"
+                                       th:value="${task.startDate}"/>
+                            </div>
+                            <div class="form-group">
+                                <label>Due Date</label>
+                                <input type="date" name="dueDate" class="form-control"
+                                       th:value="${task.dueDate}"/>
+                            </div>
+                            <div class="form-group">
+                                <label>Estimated Hours</label>
+                                <input type="number" name="estimatedHours" min="1" class="form-control"
+                                       th:value="${task.estimatedHours}"/>
+                            </div>
+                            <div class="form-group">
+                                <label>Actual Hours</label>
+                                <input type="number" name="actualHours" min="0" class="form-control"
+                                       th:value="${task.actualHours}"/>
+                            </div>
+                            <div class="form-group full-width">
+                                <label>Tags <span class="hint">(comma-separated)</span></label>
+                                <input type="text" name="tags" class="form-control" th:value="${task.tags}"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <a th:href="@{'/tasks/' + ${task.id}}" class="btn btn-ghost">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-floppy-disk"></i> Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('Task Detail')}"></head>
+<body>
+<div class="app-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar(${currentUser}, 'tasks')}"></div>
+    <main class="main-content">
+        <div th:replace="~{fragments/topbar :: topbar(${currentUser})}"></div>
+        <div class="page-content">
+
+            <div class="page-header">
+                <div>
+                    <div class="breadcrumb-nav">
+                        <a th:href="@{/tasks}">Tasks</a>
+                        <i class="fa-solid fa-chevron-right"></i>
+                        <span th:text="${task.title}">Task</span>
+                    </div>
+                </div>
+                <div class="page-actions">
+                    <a th:href="@{'/tasks/' + ${task.id} + '/edit'}" class="btn btn-outline">
+                        <i class="fa-solid fa-pen"></i> Edit
+                    </a>
+                    <form th:action="@{'/tasks/' + ${task.id} + '/delete'}" method="post"
+                          onsubmit="return confirm('Delete this task?')">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <input type="hidden" name="projectId"
+                               th:value="${task.project != null ? task.project.id : ''}"/>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fa-solid fa-trash"></i> Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div th:if="${success}" class="flash flash-success">
+                <i class="fa-solid fa-circle-check"></i><span th:text="${success}"></span>
+                <button class="flash-close" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="task-detail-grid">
+                <!-- Main Content -->
+                <div class="task-detail-main">
+                    <div class="detail-card">
+                        <div class="task-detail-header">
+                            <div class="task-detail-title-row">
+                                <span class="priority-chip"
+                                      th:classappend="${task.priority.name() == 'CRITICAL'} ? ' crit' : (${task.priority.name() == 'HIGH'} ? ' high' : (${task.priority.name() == 'MEDIUM'} ? ' med' : ' low'))"
+                                      th:text="${task.priority.displayName}">Priority</span>
+                                <h2 th:text="${task.title}">Task Title</h2>
+                            </div>
+                            <div class="task-status-row">
+                                <span class="status-badge"
+                                      th:classappend="${task.status.name() == 'DONE'} ? ' done' : (${task.status.name() == 'IN_PROGRESS'} ? ' in-progress' : (${task.status.name() == 'IN_REVIEW'} ? ' in-review' : ' todo'))"
+                                      th:text="${task.status.displayName}">Status</span>
+                                <span class="overdue-tag" th:if="${task.overdue}">OVERDUE</span>
+                            </div>
+                        </div>
+
+                        <div class="task-description" th:if="${task.description != null and !task.description.isEmpty()}">
+                            <h4>Description</h4>
+                            <p th:text="${task.description}">Description</p>
+                        </div>
+                        <div class="task-description text-muted" th:if="${task.description == null or task.description.isEmpty()}">
+                            <p><em>No description provided.</em></p>
+                        </div>
+
+                        <!-- Tags -->
+                        <div class="task-tags" th:if="${task.tags != null and !task.tags.isEmpty()}">
+                            <h4>Tags</h4>
+                            <div class="tag-list">
+                                <span class="tag" th:each="tag : ${task.tagArray}" th:text="${tag}">tag</span>
+                            </div>
+                        </div>
+
+                        <!-- Quick Status Update -->
+                        <div class="quick-actions">
+                            <h4>Update Status</h4>
+                            <div class="status-buttons">
+                                <form th:each="s : ${statuses}" th:action="@{'/tasks/' + ${task.id} + '/status'}" method="post">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <input type="hidden" name="status" th:value="${s.name()}"/>
+                                    <button type="submit"
+                                            class="btn btn-sm"
+                                            th:classappend="${task.status == s} ? ' btn-primary' : ' btn-ghost'"
+                                            th:text="${s.displayName}">Status</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Comments -->
+                    <div class="detail-card">
+                        <h3 class="section-heading"><i class="fa-solid fa-comments"></i> Comments (<span th:text="${comments.size()}">0</span>)</h3>
+
+                        <form th:action="@{'/tasks/' + ${task.id} + '/comment'}" method="post" class="comment-form">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <div class="comment-input-row">
+                                <div class="avatar-sm" th:text="${currentUser.initials}">U</div>
+                                <div class="comment-input-wrapper">
+                                    <textarea name="content" placeholder="Write a comment..." rows="3" required class="form-control"></textarea>
+                                    <button type="submit" class="btn btn-primary btn-sm">Post Comment</button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <div class="comment-list" th:if="${!comments.isEmpty()}">
+                            <div class="comment-item" th:each="comment : ${comments}">
+                                <div class="avatar-sm" th:text="${comment.author.initials}">U</div>
+                                <div class="comment-body">
+                                    <div class="comment-meta">
+                                        <span class="comment-author" th:text="${comment.author.fullName}">Author</span>
+                                        <span class="comment-time" th:text="${#temporals.format(comment.createdAt, 'MMM dd, yyyy HH:mm')}">Time</span>
+                                    </div>
+                                    <p class="comment-content" th:text="${comment.content}">Content</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="empty-state-sm" th:if="${comments.isEmpty()}">
+                            <i class="fa-regular fa-comment"></i><span>No comments yet</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar Info -->
+                <div class="task-detail-sidebar">
+                    <div class="detail-card">
+                        <h4 class="sidebar-section-title">Details</h4>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Project</span>
+                            <span class="detail-value">
+                                <a th:if="${task.project != null}"
+                                   th:href="@{'/projects/' + ${task.project.id}}"
+                                   th:text="${task.project.name}">Project</a>
+                                <span th:if="${task.project == null}" class="text-muted">None</span>
+                            </span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Assigned To</span>
+                            <span class="detail-value">
+                                <div th:if="${task.assignedTo != null}" class="assignee-inline">
+                                    <span class="avatar-xs" th:text="${task.assignedTo.initials}">U</span>
+                                    <span th:text="${task.assignedTo.fullName}">User</span>
+                                </div>
+                                <span th:if="${task.assignedTo == null}" class="text-muted">Unassigned</span>
+                            </span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Created By</span>
+                            <div class="assignee-inline">
+                                <span class="avatar-xs" th:text="${task.createdBy.initials}">U</span>
+                                <span th:text="${task.createdBy.fullName}">User</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Start Date</span>
+                            <span class="detail-value" th:text="${task.startDate ?: '—'}">—</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Due Date</span>
+                            <span class="detail-value"
+                                  th:classappend="${task.overdue} ? ' text-red'"
+                                  th:text="${task.dueDate ?: '—'}">—</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Est. Hours</span>
+                            <span class="detail-value" th:text="${task.estimatedHours != null ? task.estimatedHours + 'h' : '—'}">—</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Actual Hours</span>
+                            <span class="detail-value" th:text="${task.actualHours != null ? task.actualHours + 'h' : '—'}">—</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Created</span>
+                            <span class="detail-value" th:text="${#temporals.format(task.createdAt, 'MMM dd, yyyy')}">Date</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

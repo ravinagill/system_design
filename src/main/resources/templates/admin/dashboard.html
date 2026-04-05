@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Admin Panel')}"></head>
+<body>
+<div class="app-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar(${currentUser}, 'admin')}"></div>
+    <main class="main-content">
+        <div th:replace="~{fragments/topbar :: topbar(${currentUser})}"></div>
+        <div class="page-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Admin Panel</h1>
+                    <p class="page-subtitle">System overview and user management</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-icon blue"><i class="fa-solid fa-users"></i></div>
+                    <div class="stat-card-info">
+                        <span class="stat-card-value" th:text="${totalUsers}">0</span>
+                        <span class="stat-card-label">Total Users</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon purple"><i class="fa-solid fa-diagram-project"></i></div>
+                    <div class="stat-card-info">
+                        <span class="stat-card-value" th:text="${totalProjects}">0</span>
+                        <span class="stat-card-label">Total Projects</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon green"><i class="fa-solid fa-list-check"></i></div>
+                    <div class="stat-card-info">
+                        <span class="stat-card-value" th:text="${totalTasks}">0</span>
+                        <span class="stat-card-label">Total Tasks</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-card">
+                <div class="dash-card-header">
+                    <h3><i class="fa-solid fa-users-gear"></i> All Users</h3>
+                    <a th:href="@{/admin/users}" class="btn btn-outline btn-sm">Manage Users</a>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Joined</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="user : ${allUsers}">
+                                <td>
+                                    <div class="assignee-cell">
+                                        <span class="avatar-sm" th:text="${user.initials}">U</span>
+                                        <span th:text="${user.fullName}">Name</span>
+                                    </div>
+                                </td>
+                                <td class="mono" th:text="${user.username}">username</td>
+                                <td th:text="${user.email}">email</td>
+                                <td>
+                                    <span class="role-badge"
+                                          th:classappend="${user.role.name() == 'ADMIN'} ? ' admin' : (${user.role.name() == 'MANAGER'} ? ' manager' : ' member')"
+                                          th:text="${user.role}">Role</span>
+                                </td>
+                                <td>
+                                    <span class="status-badge" th:classappend="${user.enabled} ? ' done' : ' todo'"
+                                          th:text="${user.enabled} ? 'Active' : 'Disabled'">Active</span>
+                                </td>
+                                <td th:text="${#temporals.format(user.createdAt, 'MMM dd, yyyy')}">Date</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

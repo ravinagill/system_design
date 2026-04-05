@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="topbar(currentUser)" class="topbar">
+    <div class="topbar-left">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </div>
+    <div class="topbar-right">
+        <div class="search-bar">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" placeholder="Search tasks..." id="globalSearch"
+                   onkeydown="if(event.key==='Enter')window.location='/tasks?q='+this.value"/>
+        </div>
+        <div class="topbar-user">
+            <div class="topbar-avatar" th:text="${currentUser != null ? currentUser.initials : 'U'}">U</div>
+            <span class="topbar-name" th:text="${currentUser != null ? currentUser.fullName : 'User'}">User</span>
+        </div>
+    </div>
+</header>
+</body>
+</html>
